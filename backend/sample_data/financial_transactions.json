@@ -1,0 +1,12 @@
+[
+  {"transaction_id": "TXN-8001", "timestamp": "2026-03-01 10:15:30", "account_id": "ACC-101", "transaction_type": "card_payment", "amount": 142.50, "currency": "USD", "location": "New York, USA", "device_trust_score": 0.98, "is_flagged": false},
+  {"transaction_id": "TXN-8002", "timestamp": "2026-03-01 11:22:14", "account_id": "ACC-102", "transaction_type": "wire_transfer", "amount": 45000.00, "currency": "USD", "location": "London, UK", "device_trust_score": 0.95, "is_flagged": false},
+  {"transaction_id": "TXN-8003", "timestamp": "2026-03-01 12:05:49", "account_id": "ACC-103", "transaction_type": "atm_withdrawal", "amount": 200.00, "currency": "USD", "location": "Chicago, USA", "device_trust_score": 0.89, "is_flagged": false},
+  {"transaction_id": "TXN-8004", "timestamp": "2026-03-01 14:40:12", "account_id": "ACC-104", "transaction_type": "wire_transfer", "amount": 985000.00, "currency": "USD", "location": "Unknown Proxy / Offshore", "device_trust_score": 0.12, "is_flagged": true},
+  {"transaction_id": "TXN-8005", "timestamp": "2026-03-02 08:30:22", "account_id": "ACC-105", "transaction_type": "card_payment", "amount": 89.90, "currency": "USD", "location": "Berlin, Germany", "device_trust_score": 0.99, "is_flagged": false},
+  {"transaction_id": "TXN-8006", "timestamp": "2026-03-02 09:12:00", "account_id": "ACC-106", "transaction_type": "direct_debit", "amount": 1250.00, "currency": "USD", "location": "Toronto, Canada", "device_trust_score": 0.94, "is_flagged": false},
+  {"transaction_id": "TXN-8007", "timestamp": "2026-03-02 11:45:10", "account_id": "ACC-107", "transaction_type": "card_payment", "amount": 18500.00, "currency": "USD", "location": "Cayman Islands", "device_trust_score": 0.25, "is_flagged": true},
+  {"transaction_id": "TXN-8008", "timestamp": "2026-03-02 15:20:33", "account_id": "ACC-108", "transaction_type": "wire_transfer", "amount": 12000.00, "currency": "USD", "location": "Tokyo, Japan", "device_trust_score": 0.92, "is_flagged": false},
+  {"transaction_id": "TXN-8009", "timestamp": "2026-03-03 07:10:05", "account_id": "ACC-109", "transaction_type": "card_payment", "amount": 45.00, "currency": "USD", "location": "San Francisco, USA", "device_trust_score": 0.97, "is_flagged": false},
+  {"transaction_id": "TXN-8010", "timestamp": "2026-03-03 16:55:40", "account_id": "ACC-110", "transaction_type": "wire_transfer", "amount": 750000.00, "currency": "USD", "location": "Zurich, Switzerland", "device_trust_score": 0.31, "is_flagged": true}
+]
