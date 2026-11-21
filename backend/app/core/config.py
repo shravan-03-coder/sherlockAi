@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
-from typing import List
+from typing import List, Union
+from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -22,7 +23,22 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = str(BASE_DIR / "uploads")
     SAMPLE_DATA_DIR: str = str(BASE_DIR / "sample_data")
     MAX_UPLOAD_SIZE_MB: int = 50
-    ALLOWED_EXTENSIONS: List[str] = [".csv", ".xlsx", ".xls", ".json"]
+    ALLOWED_EXTENSIONS: List[str] = ["csv", "xlsx", "xls", "json"]
+    
+    @field_validator("ALLOWED_EXTENSIONS", mode="before")
+    @classmethod
+    def normalize_allowed_extensions(cls, v):
+        if isinstance(v, str):
+            try:
+                import json
+                parsed = json.loads(v)
+                if isinstance(parsed, list):
+                    return [str(e).strip().lstrip(".").lower() for e in parsed if str(e).strip()]
+            except Exception:
+                return [e.strip().lstrip(".").lower() for e in v.split(",") if e.strip()]
+        if isinstance(v, (list, tuple, set)):
+            return [str(e).strip().lstrip(".").lower() for e in v if str(e).strip()]
+        return v
     
     # Query Sandbox Limits
     MAX_QUERY_ROWS: int = 50000

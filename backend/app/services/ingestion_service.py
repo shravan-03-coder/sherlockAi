@@ -54,18 +54,19 @@ class DataIngestionService:
         custom_name: Optional[str] = None,
         custom_description: Optional[str] = None
     ) -> Dataset:
-        # Validate extension
+        # Validate extension (robust to with/without leading dot)
         _, ext = os.path.splitext(file.filename)
-        ext = ext.lower()
-        if ext not in settings.ALLOWED_EXTENSIONS:
+        clean_ext = ext.lstrip(".").lower()
+        allowed = [e.lstrip(".").lower() for e in settings.ALLOWED_EXTENSIONS]
+        if clean_ext not in allowed:
             raise HTTPException(
                 status_code=400,
-                detail=f"Unsupported file type '{ext}'. Allowed: {settings.ALLOWED_EXTENSIONS}"
+                detail=f"Unsupported file type '{ext}'. Allowed: {allowed}"
             )
 
         # Generate unique storage filename
         file_id = str(uuid.uuid4())
-        stored_filename = f"{file_id}{ext}"
+        stored_filename = f"{file_id}.{clean_ext}"
         saved_file_path = os.path.join(settings.UPLOAD_DIR, stored_filename)
 
         # Save file to disk
@@ -77,10 +78,11 @@ class DataIngestionService:
                 detail=f"File exceeds maximum allowed size of {settings.MAX_UPLOAD_SIZE_MB}MB."
             )
 
+        os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
         with open(saved_file_path, "wb") as f:
             f.write(contents)
 
-        file_type_cleaned = ext.replace(".", "")
+        file_type_cleaned = clean_ext
         table_name = cls.sanitize_table_name(file.filename)
 
         # Initial Dataset DB Record
