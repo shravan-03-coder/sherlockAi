@@ -1,0 +1,140 @@
+{% extends "app_shell.html" %}
+{% block title %}AI Analyst Detective – SHERLOCK AI{% endblock %}
+{% block content %}
+<div class="fade-in">
+  {% if not active_dataset %}
+    <div class="empty-state">
+      <h3 class="font-bold mb-2">No Active Dataset Selected</h3>
+      <p class="mb-4">Select or upload a dataset before launching an AI investigation.</p>
+      <a href="/datasets" class="btn btn-primary">Go to Dataset Management</a>
+    </div>
+  {% else %}
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">AI Analyst Detective Workspace</h1>
+        <p class="page-subtitle">7-Agent LangGraph investigation on <strong>{{ active_dataset.name }}</strong> (<code class="mono">{{ active_dataset.table_name }}</code>).</p>
+      </div>
+      <div class="flex items-center gap-2">
+        {% if conversation %}
+          <a href="/reports?conversation_id={{ conversation.id }}&title={{ ('Investigation: ' ~ conversation.title)|urlencode }}" class="btn btn-secondary btn-sm">Generate Executive Report</a>
+        {% endif %}
+        <a href="/ai-analyst" class="btn btn-secondary btn-sm">+ New Investigation</a>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <form action="/ai-analyst/investigate" method="post" class="flex gap-3 flex-wrap" id="ai-investigate-form">
+        <input type="hidden" name="conversation_id" value="{{ conversation.id if conversation else '' }}" />
+        <input type="text" class="input flex-1" name="question" id="ai-question-input" placeholder="Ask a business question (e.g., Why did revenue change or which segment has anomalies?)..." required />
+        <button type="submit" class="btn btn-primary" id="ai-submit-btn">Investigate</button>
+      </form>
+      <div class="flex flex-wrap gap-2 mt-3">
+        {% for p in sample_prompts %}
+          <a href="/ai-analyst?q={{ p|urlencode }}" class="badge badge-neutral" style="padding:5px 10px;">{{ p }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="chat-container">
+      {% if not messages %}
+        <div class="empty-state">
+          <h3 class="font-bold mb-1">7 Specialized Python AI Agents Standing By</h3>
+          <p class="text-sm">Ask any analytical question above. Answers include SQL queries, calculations, interactive charts, assumptions, limitations, and confidence scores.</p>
+        </div>
+      {% endif %}
+
+      {% for msg in messages %}
+        {% if msg.role == 'user' %}
+          <div class="chat-bubble-user">
+            <div class="text-xs" style="opacity:0.78;margin-bottom:4px;">Business Inquiry</div>
+            <div class="font-semibold">{{ msg.content }}</div>
+          </div>
+        {% else %}
+          <div class="chat-bubble-ai">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-brand">Evidence-Based Investigation</span>
+                <span class="badge badge-success">Confidence: {{ msg.confidence_pct }}%</span>
+              </div>
+              {% if conversation %}
+                <a href="/reports?conversation_id={{ conversation.id }}&title={{ ('Investigation: ' ~ conversation.title)|urlencode }}" class="btn btn-secondary btn-sm">Export Report</a>
+              {% endif %}
+            </div>
+
+            <div class="confidence-bar mb-4">
+              <div class="confidence-fill" style="width:{{ msg.confidence_pct }}%;"></div>
+            </div>
+
+            {% if msg.steps %}
+              <div class="agent-pipeline">
+                {% for s in msg.steps %}
+                  <span class="agent-step-pill" title="{{ s.details or '' }}">✓ {{ s.agent_name }}</span>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="text-sm mb-4" style="line-height:1.68;">{{ msg.content|narrative|safe }}</div>
+
+            {% if msg.chart_config and msg.chart_config.data %}
+              <div class="chart-box mb-4" data-chart-widget>
+                <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+                  <div>
+                    <h4 class="font-bold text-sm">{{ msg.chart_config.title or 'Analytical Visualization' }}</h4>
+                    <p class="text-xs muted-text">{{ msg.chart_config.x_axis }} vs {{ msg.chart_config.y_axis }}</p>
+                  </div>
+                  <button type="button" class="btn btn-secondary btn-sm" data-chart-toggle>Table View</button>
+                </div>
+                <div class="chart-canvas-wrap">
+                  <canvas class="sherlock-chart-canvas" data-chart-json='{{ msg.chart_config|to_json }}'></canvas>
+                </div>
+                <div class="table-wrap chart-table-wrap" style="display:none;max-height:300px;overflow:auto;">
+                  {% set chart_cols = msg.chart_config.data[0].keys()|list %}
+                  <table class="data-table">
+                    <thead><tr>{% for c in chart_cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                      {% for r in msg.chart_config.data[:50] %}
+                        <tr>{% for c in chart_cols %}<td>{{ r[c]|fmt_num }}</td>{% endfor %}</tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            {% endif %}
+
+            {% if msg.sql_query %}
+              <div class="mb-4">
+                <div class="text-xs font-bold muted-text mb-2">AST-Validated DuckDB SQL Executed</div>
+                <pre class="code-block mono">{{ msg.sql_query }}</pre>
+              </div>
+            {% endif %}
+
+            {% if msg.query_sample %}
+              <div class="mb-4">
+                <div class="text-xs font-bold muted-text mb-2">Query Evidence Slice ({{ msg.query_sample|length }} sample rows)</div>
+                <div class="table-wrap" style="max-height:240px;overflow:auto;">
+                  <table class="data-table">
+                    <thead><tr>{% for c in msg.sample_cols %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                      {% for r in msg.query_sample[:15] %}
+                        <tr>{% for c in msg.sample_cols %}<td>{{ r[c]|fmt_num }}</td>{% endfor %}</tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            {% endif %}
+
+            <div class="subcard">
+              <div class="text-xs font-bold mb-2">Assumptions &amp; Limitations</div>
+              <ul style="padding-left:16px;font-size:12px;" class="secondary-text">
+                {% for a in msg.assumptions %}<li><strong>Assumption:</strong> {{ a }}</li>{% endfor %}
+                {% for l in msg.limitations %}<li><strong>Limitation:</strong> {{ l }}</li>{% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

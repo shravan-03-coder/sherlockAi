@@ -63,8 +63,9 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Validate HTML, CSS, and ES Module JS Syntax
+      - name: Validate Jinja2 HTML Templates, CSS, and JS Syntax
         run: |
-          test -f frontend/index.html
+          test -f frontend/templates/base.html
+          test -f frontend/templates/dashboard.html
           test -f frontend/css/styles.css
-          for f in $(find frontend/js -name '*.js'); do node --check "$f"; done
+          node --check frontend/js/main.js

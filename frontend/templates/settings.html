@@ -1,0 +1,68 @@
+{% extends "app_shell.html" %}
+{% block title %}System Settings – SHERLOCK AI{% endblock %}
+{% block content %}
+<div class="fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">System Settings &amp; AI Orchestration</h1>
+      <p class="page-subtitle">Configure LLM provider abstraction, API credentials, and AST SQL execution guardrails.</p>
+    </div>
+  </div>
+
+  <form action="/settings" method="post" class="flex flex-col gap-6">
+    <div class="card">
+      <h3 class="section-title">Multi-Agent LLM Intelligence Provider</h3>
+      <div class="grid grid-3 mb-4">
+        <label class="subcard" style="cursor:pointer;">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold"><input type="radio" name="llm_provider" value="mock" {% if config.llm_provider == 'mock' %}checked{% endif %} /> Local Deterministic</span>
+            <span class="badge badge-success">Offline / Zero Cost</span>
+          </div>
+          <p class="text-xs muted-text">Built-in Python mathematical &amp; AST SQL engine. Clearly labeled mock provider for zero-API-key environments.</p>
+        </label>
+
+        <label class="subcard" style="cursor:pointer;">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold"><input type="radio" name="llm_provider" value="openai" {% if config.llm_provider == 'openai' %}checked{% endif %} /> OpenAI GPT-4o</span>
+            <span class="badge {% if config.has_openai_key %}badge-success{% else %}badge-warning{% endif %}">{{ 'Key Set' if config.has_openai_key else 'Key Needed' }}</span>
+          </div>
+          <p class="text-xs muted-text">Frontier reasoning and multi-hop SQL synthesis via OpenAI API.</p>
+        </label>
+
+        <label class="subcard" style="cursor:pointer;">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold"><input type="radio" name="llm_provider" value="gemini" {% if config.llm_provider == 'gemini' %}checked{% endif %} /> Google Gemini 1.5</span>
+            <span class="badge {% if config.has_gemini_key %}badge-success{% else %}badge-warning{% endif %}">{{ 'Key Set' if config.has_gemini_key else 'Key Needed' }}</span>
+          </div>
+          <p class="text-xs muted-text">Long-context schema reasoning and automated reporting via Gemini API.</p>
+        </label>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label">OpenAI API Key (optional)</label>
+          <input type="password" class="input" name="openai_api_key" placeholder="{{ '•••••••••••• (Active)' if config.has_openai_key else 'sk-proj-...' }}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Google Gemini API Key (optional)</label>
+          <input type="password" class="input" name="gemini_api_key" placeholder="{{ '•••••••••••• (Active)' if config.has_gemini_key else 'AIzaSy...' }}" />
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="submit" class="btn btn-primary">Save Configuration</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Security &amp; Runtime Guardrails</h3>
+      <div class="grid grid-4">
+        <div class="subcard"><div class="kpi-label">Max Query Rows</div><div class="kpi-value">{{ config.max_query_rows|fmt_num }}</div></div>
+        <div class="subcard"><div class="kpi-label">Query Timeout</div><div class="kpi-value">{{ config.query_timeout_seconds }}s</div></div>
+        <div class="subcard"><div class="kpi-label">Max Upload Size</div><div class="kpi-value">{{ config.max_upload_size_mb }} MB</div></div>
+        <div class="subcard"><div class="kpi-label">Allowed Formats</div><div class="font-bold mt-2 mono text-xs">{{ config.allowed_extensions|join(', ') }}</div></div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

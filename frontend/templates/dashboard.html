@@ -1,0 +1,131 @@
+{% extends "app_shell.html" %}
+{% block title %}Overview Dashboard – SHERLOCK AI{% endblock %}
+{% block content %}
+<div class="fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Executive Investigation Overview</h1>
+      <p class="page-subtitle">Real-time dataset telemetry, quality scores, and autonomous AI detective launchpad.</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="/datasets" class="btn btn-secondary">Upload Dataset</a>
+      <a href="/ai-analyst" class="btn btn-primary">Open AI Analyst</a>
+    </div>
+  </div>
+
+  <div class="grid grid-4 mb-6">
+    <div class="card kpi-card">
+      <div>
+        <div class="kpi-label">Active Datasets</div>
+        <div class="kpi-value">{{ datasets|length }}</div>
+      </div>
+    </div>
+    <div class="card kpi-card">
+      <div>
+        <div class="kpi-label">Active Quality Index</div>
+        <div class="kpi-value">{% if active_dataset %}{{ "%.1f"|format(active_dataset.quality_score or 0) }}/100{% else %}—{% endif %}</div>
+      </div>
+    </div>
+    <div class="card kpi-card">
+      <div>
+        <div class="kpi-label">Rows Under Audit</div>
+        <div class="kpi-value">{% if active_dataset %}{{ active_dataset.row_count|fmt_num }}{% else %}0{% endif %}</div>
+      </div>
+    </div>
+    <div class="card kpi-card">
+      <div>
+        <div class="kpi-label">Saved Reports</div>
+        <div class="kpi-value">{{ report_count }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-1-2 mb-6">
+    <div class="card">
+      <h3 class="section-title">Active Investigation Target</h3>
+      {% if active_dataset %}
+        <div class="font-bold text-lg">{{ active_dataset.name }}</div>
+        <p class="text-xs muted-text mt-1 mb-3">{{ active_dataset.description or 'Enterprise dataset ready for query.' }}</p>
+        <div class="flex flex-wrap gap-2 mb-3">
+          <span class="badge badge-brand">{{ active_dataset.file_type|upper }}</span>
+          <span class="badge badge-neutral">{{ active_dataset.row_count|fmt_num }} rows × {{ active_dataset.column_count }} cols</span>
+          <span class="badge badge-neutral">{{ active_dataset.file_size_bytes|fmt_bytes }}</span>
+          <span class="badge badge-success">{{ active_dataset.status }}</span>
+        </div>
+        <div class="text-xs muted-text mb-4">DuckDB View: <code class="mono">{{ active_dataset.table_name }}</code></div>
+        <div class="flex flex-wrap gap-2">
+          <a href="/profiling" class="btn btn-secondary btn-sm">Profile</a>
+          <a href="/sql-explorer" class="btn btn-secondary btn-sm">SQL IDE</a>
+          <a href="/analytics" class="btn btn-secondary btn-sm">ML Analytics</a>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p class="mb-3">No datasets uploaded yet.</p>
+          <a href="/datasets" class="btn btn-primary btn-sm">Upload Your First Dataset</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Quick Business Questions</h3>
+      <p class="text-xs muted-text mb-3">Click any question to run the 7-agent LangGraph detective on your active dataset:</p>
+      <div class="grid grid-2" style="gap:10px;">
+        {% for q in suggested_questions %}
+          <a href="/ai-analyst?q={{ q|urlencode }}" class="card card-hover text-sm" style="padding:12px;">
+            <div class="font-semibold">{{ q }}</div>
+            <div class="text-xs muted-text mt-1">Investigate now →</div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="section-title" style="margin-bottom:0;">Organization Dataset Catalog</h3>
+      <a href="/datasets" class="btn btn-ghost btn-sm">Manage All →</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Dataset Name</th>
+            <th>Format</th>
+            <th>Dimensions</th>
+            <th>Quality Score</th>
+            <th>DuckDB Table</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in datasets %}
+            <tr>
+              <td>
+                <div class="font-semibold">{{ d.name }}</div>
+                <div class="text-xs muted-text">{{ d.description or '' }}</div>
+              </td>
+              <td><span class="badge badge-neutral">{{ d.file_type|upper }}</span></td>
+              <td>{{ d.row_count|fmt_num }} × {{ d.column_count }}</td>
+              <td>
+                <span class="badge {% if d.quality_score >= 85 %}badge-success{% elif d.quality_score >= 65 %}badge-warning{% else %}badge-danger{% endif %}">
+                  {{ "%.1f"|format(d.quality_score or 0) }}%
+                </span>
+              </td>
+              <td><code class="mono text-xs">{{ d.table_name }}</code></td>
+              <td>
+                <form action="/switch-dataset" method="post" style="display:inline;">
+                  <input type="hidden" name="dataset_id" value="{{ d.id }}" />
+                  <input type="hidden" name="next_url" value="/dashboard" />
+                  <button type="submit" class="btn btn-secondary btn-sm">
+                    {% if active_dataset and active_dataset.id == d.id %}Active{% else %}Select{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

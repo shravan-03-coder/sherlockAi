@@ -13,7 +13,7 @@
 [![DuckDB](https://img.shields.io/badge/DuckDB-In--Memory%20OLAP-FFF000.svg?style=flat-square&logo=duckdb&logoColor=black)](https://duckdb.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
-**An autonomous AI-powered analytics SaaS platform built with Python, HTML5, CSS3, Vanilla JavaScript, and DuckDB SQL. Upload CSV, Excel, and JSON datasets or connect live SQL databases and investigate complex business questions with evidence-based reasoning.**
+**A Python-first autonomous AI analytics SaaS platform built primarily with Python (FastAPI, LangGraph, DuckDB, Pandas, Scikit-learn, Jinja2), HTML5, CSS3, and lightweight JavaScript. Upload CSV, Excel, and JSON datasets or connect live SQL databases and investigate complex business questions with evidence-based reasoning.**
 
 [Features](#-key-features) • [Architecture](#-multi-agent-langgraph-architecture) • [Quickstart](#-quickstart--local-development) • [Application Pages](#-12-enterprise-application-pages) • [Security & AST Sandbox](#-security--ast-sql-guardrails) • [Deployment](#-production-deployment)
 
@@ -25,8 +25,9 @@
 
 Traditional BI tools require data engineers to write complex queries and maintain brittle dashboards, while generic chatbots hallucinate numbers without running real calculations.
 
-**SHERLOCK AI** combines a **zero-build pure HTML/CSS/JS frontend** served directly by **Python FastAPI** with a deterministic analytical core:
-- **Pure Python + HTML + CSS + JavaScript Stack**: Zero Node.js, TypeScript, or Webpack/Vite build overhead. Open and run with a single Python command.
+**SHERLOCK AI** uses a **Python-first full-stack architecture**: FastAPI + Jinja2 server-rendered HTML templates, custom CSS, minimal Chart.js/DOM JavaScript, and a deterministic analytical core:
+- **Python-First Stack (~68% Python)**: Backend API, 7-agent LangGraph orchestration, DuckDB SQL sandbox, ML analytics, PDF/Excel reporting, and all 12 web pages (`backend/app/web/routes.py` + Jinja2 templates) are driven by Python.
+- **Pure HTML, CSS & Minimal JS (~2% JS)**: Zero Node.js or build steps. Clean HTML5 templates (`frontend/templates/`), responsive Light/Dark CSS3 (`frontend/css/styles.css`), and lightweight `main.js` for Chart.js canvases and SQL/upload helpers.
 - **Zero Hallucination Guarantee**: Every analytical insight is backed by AST-validated DuckDB SQL execution, NumPy/Scikit-learn models, and empirical evidence cards.
 - **7-Agent LangGraph Workflow**: Specialized agents collaborate via explicit state transitions with validation, timeouts, and error handling.
 - **Deterministic Offline Mode**: Includes a built-in local analytical engine that executes SQL queries and statistics offline without paid LLM API keys (with optional OpenAI GPT-4o and Google Gemini 1.5 Pro integration).
@@ -105,22 +106,22 @@ flowchart TD
 
 ## 💻 12 Enterprise Application Pages
 
-Implemented cleanly in modular ES6 JavaScript (`frontend/js/pages/`), styled with custom CSS (`frontend/css/styles.css`), and served from `frontend/index.html`:
+Server-rendered directly in **Python** via FastAPI + **Jinja2 HTML templates** (`backend/app/web/routes.py` & `frontend/templates/`), styled with `frontend/css/styles.css`, and enhanced with lightweight `frontend/js/main.js`:
 
-| # | Page | Module | Primary Capabilities |
-|---|------|--------|----------------------|
-| 1 | **Landing Page** | `landing.js` | Product showcase, architecture overview, capabilities, workspace CTA |
-| 2 | **Authentication** | `auth.js` | Sign in, organization registration, role selector, one-click demo admin fill |
-| 3 | **Overview Dashboard** | `dashboard.js` | System KPIs, active dataset overview, catalog switcher, quick investigation prompts |
-| 4 | **Dataset Management** | `datasets.js` | Drag-and-drop CSV/XLSX/JSON upload, PostgreSQL/MySQL connector, 50-row preview, delete |
-| 5 | **Intelligent Profiling** | `profiling.js` | Quality scorecards (0–100, A–F), quality dimensions, cleaning advice, correlations |
-| 6 | **AI Analyst Detective** | `aiAnalyst.js` | Conversational multi-agent workspace, 7-step reasoning pills, charts, SQL & evidence cards |
-| 7 | **SQL Query Explorer** | `sqlExplorer.js` | Interactive DuckDB SQL editor, clickable schema columns, latency stats, CSV export |
-| 8 | **Analytics Engine** | `analytics.js` | Descriptive stats, trend forecasting (R²/MAE), Isolation Forest anomalies, KMeans clustering |
-| 9 | **Executive Reports** | `reports.js` | Report builder linked to datasets/conversations with PDF, Excel, and CSV downloads |
-| 10 | **Investigation History** | `conversations.js` | Dataset-filtered audit log of past investigations with one-click thread resume |
-| 11 | **AI & System Config** | `settings.js` | Switch Mock / OpenAI / Gemini providers, manage keys, view sandbox limits |
-| 12 | **Organization & RBAC** | `organization.js` | Workspace creation, member list, team invitations, and RBAC governance |
+| # | Page | Route & Template | Primary Capabilities |
+|---|------|------------------|----------------------|
+| 1 | **Landing Page** | `/` (`landing.html`) | Product showcase, architecture overview, workspace CTA |
+| 2 | **Authentication** | `/auth` (`auth.html`) | Sign in, organization registration, role selector, demo admin fill |
+| 3 | **Overview Dashboard** | `/dashboard` (`dashboard.html`) | System KPIs, active dataset overview, catalog switcher, quick prompts |
+| 4 | **Dataset Management** | `/datasets` (`datasets.html`) | Drag-and-drop CSV/XLSX/JSON upload, PostgreSQL/MySQL connector, 50-row preview, delete |
+| 5 | **Intelligent Profiling** | `/profiling` (`profiling.html`) | Quality scorecards (0–100, A–F), quality dimensions, cleaning advice, correlations |
+| 6 | **AI Analyst Detective** | `/ai-analyst` (`ai_analyst.html`) | Conversational multi-agent workspace, 7-step reasoning pills, charts, SQL & evidence cards |
+| 7 | **SQL Query Explorer** | `/sql-explorer` (`sql_explorer.html`) | Interactive DuckDB SQL editor, clickable schema columns, latency stats, CSV export |
+| 8 | **Analytics Engine** | `/analytics` (`analytics.html`) | Descriptive stats, trend forecasting (R²/MAE), Isolation Forest anomalies, KMeans clustering |
+| 9 | **Executive Reports** | `/reports` (`reports.html`) | Report builder linked to datasets/conversations with PDF, Excel, and CSV downloads |
+| 10 | **Investigation History** | `/conversations` (`conversations.html`) | Dataset-filtered audit log of past investigations with one-click thread resume |
+| 11 | **AI & System Config** | `/settings` (`settings.html`) | Switch Mock / OpenAI / Gemini providers, manage keys, view sandbox limits |
+| 12 | **Organization & RBAC** | `/organization` (`organization.html`) | Workspace creation, member list, team invitations, and RBAC governance |
 
 ---
 

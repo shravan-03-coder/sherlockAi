@@ -1,0 +1,82 @@
+{% extends "app_shell.html" %}
+{% block title %}SQL Query Explorer – SHERLOCK AI{% endblock %}
+{% block content %}
+<div class="fade-in">
+  {% if not active_dataset %}
+    <div class="empty-state">
+      <h3 class="font-bold mb-2">No Active Dataset Selected</h3>
+      <p class="mb-4">Select or upload a dataset first to inspect schemas and execute SQL.</p>
+      <a href="/datasets" class="btn btn-primary">Go to Dataset Management</a>
+    </div>
+  {% else %}
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Safe SQL Query Explorer</h1>
+        <p class="page-subtitle">AST-validated DuckDB SQL execution on <strong>{{ active_dataset.name }}</strong>. Read-only access enforced.</p>
+      </div>
+      <span class="badge badge-success">AST DDL/DML Protection Active</span>
+    </div>
+
+    <div class="grid grid-1-2">
+      <div class="card">
+        <h3 class="section-title">Table Schema</h3>
+        <div class="text-xs muted-text mb-2">Table: <code class="mono font-semibold">{{ active_dataset.table_name }}</code> ({{ schema_cols|length }} cols)</div>
+        <p class="text-xs muted-text mb-3">Click any column to insert into your query:</p>
+        <div class="flex flex-col gap-1" style="max-height:420px;overflow-y:auto;">
+          {% for c in schema_cols %}
+            <button type="button" class="btn btn-secondary btn-sm justify-between mono" data-insert-col="{{ c.name }}">
+              <span style="overflow:hidden;text-overflow:ellipsis;">{{ c.name }}</span>
+              <span class="badge badge-neutral" style="font-size:10px;">{{ c.type }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <div class="card">
+          <form action="/sql-explorer/execute" method="post" id="sql-form">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <button type="button" class="btn btn-secondary btn-sm" id="sql-sample-all" data-table="{{ active_dataset.table_name }}">SELECT * (50)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="sql-sample-count" data-table="{{ active_dataset.table_name }}">COUNT(*)</button>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Execute SQL (Ctrl+Enter)</button>
+            </div>
+            <textarea class="sql-editor" name="query" id="sql-textarea" required>{{ query_text }}</textarea>
+          </form>
+        </div>
+
+        {% if query_result %}
+          <div class="card">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="badge badge-brand">{{ query_result.row_count }} rows</span>
+                <span class="badge badge-neutral">{{ "%.2f"|format(query_result.execution_time_ms) }} ms</span>
+                {% if query_result.is_truncated %}<span class="badge badge-warning">Truncated</span>{% endif %}
+              </div>
+              {% if query_result.rows %}
+                <form action="/sql-explorer/export-csv" method="post" style="display:inline;">
+                  <input type="hidden" name="query" value="{{ query_text }}" />
+                  <button type="submit" class="btn btn-secondary btn-sm">Export CSV</button>
+                </form>
+              {% endif %}
+            </div>
+            <div class="table-wrap" style="max-height:380px;overflow:auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>{% for c in query_result.columns %}<th>{{ c }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                  {% for r in query_result.rows %}
+                    <tr>{% for c in query_result.columns %}<td>{{ r[c]|fmt_num if r[c] is number else (r[c] if r[c] is not none else 'NULL') }}</td>{% endfor %}</tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

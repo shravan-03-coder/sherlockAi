@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar" id="app-sidebar">
+    <div>
+      <a href="/dashboard" class="sidebar-brand">
+        <div class="brand-logo-sm">S</div>
+        <div class="brand-text">
+          <div class="brand-title">SHERLOCK <span class="badge badge-brand">AI</span></div>
+          <div class="brand-sub">Python Data Detective</div>
+        </div>
+      </a>
+
+      <div class="sidebar-dataset-box">
+        <label class="sidebar-label" for="sidebar-ds-select">Active Dataset</label>
+        <form action="/switch-dataset" method="post">
+          <input type="hidden" name="next_url" value="{{ request.url.path }}" />
+          <select class="select" id="sidebar-ds-select" name="dataset_id" onchange="this.form.submit()">
+            {% if not datasets %}
+              <option value="">No datasets uploaded</option>
+            {% else %}
+              {% for d in datasets %}
+                <option value="{{ d.id }}" {% if active_dataset and active_dataset.id == d.id %}selected{% endif %}>
+                  {{ d.name }} ({{ d.row_count }} rows)
+                </option>
+              {% endfor %}
+            {% endif %}
+          </select>
+        </form>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">Overview Dashboard</a>
+        <a href="/ai-analyst" class="nav-item {% if active_page == 'ai-analyst' %}active{% else %}highlight{% endif %}">AI Analyst Detective</a>
+        <a href="/datasets" class="nav-item {% if active_page == 'datasets' %}active{% endif %}">Dataset Management</a>
+        <a href="/profiling" class="nav-item {% if active_page == 'profiling' %}active{% endif %}">Intelligent Profiling</a>
+        <a href="/sql-explorer" class="nav-item {% if active_page == 'sql-explorer' %}active{% endif %}">SQL Query Explorer</a>
+        <a href="/analytics" class="nav-item {% if active_page == 'analytics' %}active{% endif %}">Analytics Engine</a>
+        <a href="/reports" class="nav-item {% if active_page == 'reports' %}active{% endif %}">Executive Reports</a>
+        <a href="/conversations" class="nav-item {% if active_page == 'conversations' %}active{% endif %}">Investigation History</a>
+        <a href="/settings" class="nav-item {% if active_page == 'settings' %}active{% endif %}">AI &amp; System Config</a>
+        <a href="/organization" class="nav-item {% if active_page == 'organization' %}active{% endif %}">Organization &amp; RBAC</a>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-footer-row">
+        <span>Organization</span>
+        <strong>{{ org.name if org else 'Sherlock Corp' }}</strong>
+      </div>
+      <div class="sidebar-footer-row">
+        <span>Role</span>
+        <span class="badge badge-neutral">{{ user.role|upper }}</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn btn-ghost btn-sm" id="toggle-sidebar-btn" title="Toggle Sidebar">☰</button>
+        {% if active_dataset %}
+          <span class="badge badge-neutral">
+            {{ active_dataset.name }}
+            <strong class="text-emerald">{{ active_dataset.quality_score|round(0)|int }}%</strong>
+          </span>
+        {% endif %}
+        <span class="badge badge-brand">
+          {% if is_mock %}Local Deterministic AI{% else %}{{ llm_provider|upper }} AI{% endif %}
+        </span>
+      </div>
+
+      <div class="topbar-right">
+        <form action="/toggle-theme" method="post" style="display:inline;">
+          <input type="hidden" name="next_url" value="{{ request.url.path }}" />
+          <button type="submit" class="btn btn-secondary btn-sm" title="Switch Theme">
+            {% if theme == 'dark' %}☀ Light{% else %}🌙 Dark{% endif %}
+          </button>
+        </form>
+        <div class="user-pill">
+          <div class="font-semibold">{{ user.full_name }}</div>
+          <div class="text-xs muted-text">{{ user.email }}</div>
+        </div>
+        <form action="/auth/logout" method="post" style="display:inline;">
+          <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="page-content">
+      {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+      {% endif %}
+      {% if success %}
+        <div class="alert alert-success">{{ success }}</div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

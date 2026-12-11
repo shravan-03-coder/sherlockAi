@@ -1,0 +1,78 @@
+{% extends "app_shell.html" %}
+{% block title %}Executive Reports – SHERLOCK AI{% endblock %}
+{% block content %}
+<div class="fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Executive Investigation Reports</h1>
+      <p class="page-subtitle">Generate corporate PDF briefings, multi-tab Excel workbooks, and structured CSV exports via Python.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-1-2">
+    <div class="card">
+      <h3 class="section-title">Generate New Report</h3>
+      <form action="/reports/generate" method="post">
+        <div class="form-group">
+          <label class="form-label">Target Dataset</label>
+          <select class="select" name="dataset_id" required>
+            {% for d in datasets %}
+              <option value="{{ d.id }}" {% if active_dataset and active_dataset.id == d.id %}selected{% endif %}>{{ d.name }} ({{ d.row_count }} rows)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Report Title</label>
+          <input type="text" class="input" name="title" value="{{ draft_title }}" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Executive Notes / Scope</label>
+          <textarea class="textarea" name="description" rows="3" placeholder="Summary of revenue drivers, quality checks, and recommendations..."></textarea>
+        </div>
+        {% if draft_conversation_id %}
+          <input type="hidden" name="conversation_id" value="{{ draft_conversation_id }}" />
+          <div class="alert alert-info text-xs">Linked to AI Conversation ID: <code class="mono">{{ draft_conversation_id }}</code></div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary" style="width:100%;" {% if not datasets %}disabled{% endif %}>Compile Executive Report</button>
+      </form>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      {% if not reports %}
+        <div class="card empty-state">No reports generated yet. Use the builder on the left to export your first PDF &amp; Excel report.</div>
+      {% else %}
+        {% for r in reports %}
+          <div class="card">
+            <div class="flex items-start justify-between flex-wrap gap-3 mb-2">
+              <div>
+                <h3 class="font-bold text-lg">{{ r.title }}</h3>
+                <div class="text-xs muted-text">{{ r.created_at|fmt_date }}</div>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <a href="{{ r.pdf_url }}" target="_blank" class="btn btn-primary btn-sm">PDF</a>
+                <a href="{{ r.excel_url }}" target="_blank" class="btn btn-secondary btn-sm">Excel</a>
+                <a href="{{ r.csv_url }}" class="btn btn-secondary btn-sm">CSV</a>
+              </div>
+            </div>
+            <p class="text-sm secondary-text mb-3">{{ r.executive_summary }}</p>
+            <div class="grid grid-2" style="gap:12px;">
+              <div class="subcard">
+                <div class="text-xs font-bold mb-1">Key Findings ({{ r.findings|length }})</div>
+                <ul style="padding-left:16px;font-size:12px;" class="secondary-text">
+                  {% for f in r.findings %}<li><strong>{{ f.title }}:</strong> {{ f.description }}</li>{% endfor %}
+                </ul>
+              </div>
+              <div class="subcard">
+                <div class="text-xs font-bold mb-1">Recommendations ({{ r.recommendations|length }})</div>
+                <ul style="padding-left:16px;font-size:12px;" class="secondary-text">
+                  {% for rec in r.recommendations %}<li><strong>{{ rec.title }}:</strong> {{ rec.action }}</li>{% endfor %}
+                </ul>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

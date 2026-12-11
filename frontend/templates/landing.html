@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="landing-page fade-in">
+  <header class="landing-nav">
+    <div class="landing-container flex items-center justify-between" style="height:68px;">
+      <div class="flex items-center gap-3">
+        <div class="brand-logo-sm">S</div>
+        <div>
+          <div class="font-bold">SHERLOCK <span class="badge badge-brand">AI</span></div>
+          <div class="text-xs muted-text">Autonomous Enterprise Data Detective</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        {% if user %}
+          <a href="/dashboard" class="btn btn-primary btn-sm">Open Workspace →</a>
+        {% else %}
+          <a href="/auth" class="btn btn-secondary btn-sm">Sign In</a>
+          <a href="/auth?mode=register" class="btn btn-primary btn-sm">Launch Workspace →</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-section">
+    <div class="landing-container">
+      <span class="badge badge-brand">Python + FastAPI + LangGraph + DuckDB + Jinja2 HTML/CSS</span>
+      <h1 class="hero-title">Investigate Enterprise Data with <span class="gradient-text">Evidence-Backed AI</span></h1>
+      <p class="hero-subtitle">
+        Upload CSV, Excel, or JSON datasets or connect PostgreSQL and MySQL databases.
+        Ask natural-language business questions and receive AST-validated DuckDB SQL results, Scikit-learn anomaly detection, interactive charts, and executive PDF &amp; Excel reports.
+      </p>
+      <div class="flex items-center justify-center gap-3 flex-wrap">
+        <a href="{{ '/dashboard' if user else '/auth' }}" class="btn btn-primary">Start Investigation →</a>
+        <a href="/docs" class="btn btn-secondary">Inspect REST API Docs</a>
+      </div>
+
+      <div class="grid grid-3 mt-6" style="text-align:left;">
+        <div class="card">
+          <span class="badge badge-success mb-2">Zero Hallucination</span>
+          <h3 class="font-bold mb-2">AST-Validated Read-Only SQL</h3>
+          <p class="text-sm muted-text">Every SQL query is parsed via Python <code class="mono">sqlglot</code> AST validation before reaching DuckDB. Destructive DDL/DML mutations are blocked.</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-brand mb-2">7 LangGraph Agents</span>
+          <h3 class="font-bold mb-2">Python Multi-Agent Workflow</h3>
+          <p class="text-sm muted-text">Data Understanding, SQL, Statistics, Machine Learning, Investigation, Visualization, and Reporting agents execute in a stateful Python graph.</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-purple mb-2">Executive Deliverables</span>
+          <h3 class="font-bold mb-2">PDF, Excel &amp; CSV Reports</h3>
+          <p class="text-sm muted-text">Compile evidence-backed corporate briefings with ReportLab PDFs, OpenPyXL Excel workbooks, and downloadable CSV data slices.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -14,6 +14,7 @@ from app.models.organization import Organization, Workspace
 from app.models.user import User, UserRole
 from app.models.dataset import Dataset
 from app.api.v1 import api_router
+from app.web import web_router
 from app.services.profiling_service import DataProfilingService
 from app.services.ingestion_service import DataIngestionService
 
@@ -164,7 +165,7 @@ def health_check():
         "is_mock": settings.LLM_PROVIDER.lower() == "mock"
     }
 
-# Pure HTML, CSS, and Vanilla JS Frontend static serving
+# Pure HTML, CSS, and Minimal JS Static Assets
 frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))
 css_dir = os.path.join(frontend_dir, "css")
 js_dir = os.path.join(frontend_dir, "js")
@@ -174,17 +175,8 @@ if os.path.exists(css_dir):
 if os.path.exists(js_dir):
     app.mount("/js", StaticFiles(directory=js_dir), name="js")
 
-@app.get("/{full_path:path}")
-async def serve_spa(full_path: str):
-    if full_path.startswith("api/") or full_path.startswith("docs") or full_path.startswith("openapi.json"):
-        return JSONResponse(status_code=404, content={"detail": "Not found"})
-    target_file = os.path.abspath(os.path.join(frontend_dir, full_path))
-    if full_path and os.path.commonpath([frontend_dir, target_file]) == frontend_dir and os.path.isfile(target_file):
-        return FileResponse(target_file)
-    index_file = os.path.join(frontend_dir, "index.html")
-    if os.path.exists(index_file):
-        return FileResponse(index_file)
-    return JSONResponse(status_code=404, content={"detail": "Frontend index.html not found."})
+# Include Python Server-Rendered Web Pages (Jinja2 HTML Templates)
+app.include_router(web_router)
 
 if __name__ == "__main__":
     import uvicorn

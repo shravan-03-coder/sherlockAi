@@ -1,6 +1,5 @@
 FROM python:3.11-slim
 
-# Install system dependencies for DuckDB, ReportLab, and compilation
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     curl \
@@ -9,20 +8,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Copy requirements and install python packages
-COPY requirements.txt .
+COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir -r backend/requirements.txt
 
-# Copy application source code
-COPY . .
+COPY backend ./backend
+COPY frontend ./frontend
 
-# Create directory for storage and reports
-RUN mkdir -p /app/storage/uploads /app/storage/reports /app/app/sample_data
+RUN mkdir -p /app/backend/uploads /app/backend/storage/reports
 
 EXPOSE 8000
 
-ENV PYTHONPATH=/app
+ENV PYTHONPATH=/app/backend
 ENV PORT=8000
 ENV HOST=0.0.0.0
 

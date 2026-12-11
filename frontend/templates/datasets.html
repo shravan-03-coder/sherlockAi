@@ -1,0 +1,170 @@
+{% extends "app_shell.html" %}
+{% block title %}Dataset Management – SHERLOCK AI{% endblock %}
+{% block content %}
+<div class="fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Dataset Management &amp; Ingestion</h1>
+      <p class="page-subtitle">Upload CSV, Excel, or JSON files or connect PostgreSQL/MySQL databases. Source files are never altered.</p>
+    </div>
+    <div class="tabs">
+      <a href="/datasets?tab=upload" class="tab-btn {% if tab != 'db' %}active{% endif %}">Upload File</a>
+      <a href="/datasets?tab=db" class="tab-btn {% if tab == 'db' %}active{% endif %}">Connect Database</a>
+    </div>
+  </div>
+
+  <div class="grid grid-1-2 mb-6">
+    <div class="card">
+      {% if tab != 'db' %}
+        <h3 class="section-title">Ingest Local Dataset</h3>
+        <form action="/datasets/upload" method="post" enctype="multipart/form-data">
+          <div class="dropzone mb-4" id="upload-dropzone">
+            <div class="font-semibold text-sm" id="dropzone-filename">Click or drag &amp; drop CSV, XLSX, XLS, or JSON</div>
+            <div class="text-xs muted-text mt-1">Maximum file size: 50 MB</div>
+            <input type="file" name="file" id="ds-file-input" accept=".csv,.xlsx,.xls,.json" required style="display:none;" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dataset Name (optional)</label>
+            <input type="text" class="input" name="name" id="ds-custom-name" placeholder="e.g. Q4 Enterprise Revenue" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description (optional)</label>
+            <textarea class="textarea" name="description" rows="2" placeholder="Business context or unit..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Ingest &amp; Auto-Profile</button>
+        </form>
+      {% else %}
+        <h3 class="section-title">External SQL Connector</h3>
+        <form action="/datasets/connect-db" method="post">
+          <div class="grid grid-2" style="gap:10px;">
+            <div class="form-group">
+              <label class="form-label">Engine</label>
+              <select class="select" name="db_type" id="db-type-select">
+                <option value="postgresql">PostgreSQL (Read-Only)</option>
+                <option value="mysql">MySQL (Read-Only)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Port</label>
+              <input type="number" class="input" name="port" id="db-port-input" value="5432" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Host</label>
+            <input type="text" class="input" name="host" placeholder="db.company.internal" required />
+          </div>
+          <div class="grid grid-2" style="gap:10px;">
+            <div class="form-group">
+              <label class="form-label">Database</label>
+              <input type="text" class="input" name="database_name" placeholder="analytics_prod" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Read-Only User</label>
+              <input type="text" class="input" name="username" placeholder="ro_analyst" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" class="input" name="password" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Table or SELECT Query</label>
+            <input type="text" class="input mono" name="query_or_table" placeholder="public.orders" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dataset Display Name</label>
+            <input type="text" class="input" name="name" placeholder="Production Orders Snapshot" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Connect &amp; Sync Snapshot</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Registered Datasets ({{ datasets|length }})</h3>
+      {% if not datasets %}
+        <div class="empty-state">No datasets registered yet.</div>
+      {% else %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Format</th>
+                <th>Rows × Cols</th>
+                <th>Quality</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in datasets %}
+                <tr>
+                  <td>
+                    <div class="font-semibold flex items-center gap-2">
+                      {{ d.name }}
+                      {% if active_dataset and active_dataset.id == d.id %}<span class="badge badge-brand">Active</span>{% endif %}
+                    </div>
+                    <div class="text-xs muted-text mono">{{ d.table_name }} • {{ d.created_at|fmt_date }}</div>
+                  </td>
+                  <td><span class="badge badge-neutral">{{ d.file_type|upper }}</span></td>
+                  <td>{{ d.row_count|fmt_num }} × {{ d.column_count }}</td>
+                  <td>
+                    <span class="badge {% if d.quality_score >= 85 %}badge-success{% elif d.quality_score >= 65 %}badge-warning{% else %}badge-danger{% endif %}">
+                      {{ "%.1f"|format(d.quality_score or 0) }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="flex items-center gap-1 flex-wrap">
+                      <form action="/switch-dataset" method="post" style="display:inline;">
+                        <input type="hidden" name="dataset_id" value="{{ d.id }}" />
+                        <input type="hidden" name="next_url" value="/datasets" />
+                        <button type="submit" class="btn btn-secondary btn-sm">Use</button>
+                      </form>
+                      <a href="/datasets?preview_id={{ d.id }}" class="btn btn-secondary btn-sm">Preview</a>
+                      <form action="/datasets/{{ d.id }}/delete" method="post" style="display:inline;" onsubmit="return confirm('Delete this dataset?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if preview_data %}
+    <div class="card">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="section-title" style="margin-bottom:2px;">Dataset Preview: {{ preview_data.name }}</h3>
+          <div class="text-xs muted-text">Showing top {{ preview_data.rows|length }} of {{ preview_data.row_count|fmt_num }} rows</div>
+        </div>
+        <a href="/datasets" class="btn btn-secondary btn-sm">Close Preview</a>
+      </div>
+      <div class="table-wrap" style="max-height:420px;overflow:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              {% for col in preview_data.columns %}
+                <th>{{ col }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in preview_data.rows %}
+              <tr>
+                {% for col in preview_data.columns %}
+                  <td>{{ row[col] if row[col] is not none else 'NULL' }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

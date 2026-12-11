@@ -1,0 +1,101 @@
+{% extends "app_shell.html" %}
+{% block title %}Organization &amp; RBAC – SHERLOCK AI{% endblock %}
+{% block content %}
+<div class="fade-in">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ org.name if org else 'Organization & RBAC' }}</h1>
+      <p class="page-subtitle">Manage multi-tenant workspaces, team members, and role-based access control.</p>
+    </div>
+  </div>
+
+  <div class="grid grid-3 mb-6">
+    <div class="card"><div class="kpi-label">Team Members</div><div class="kpi-value">{{ members|length }}</div></div>
+    <div class="card"><div class="kpi-label">Workspaces</div><div class="kpi-value">{{ workspaces|length }}</div></div>
+    <div class="card"><div class="kpi-label">Access Governance</div><div class="kpi-value text-emerald">RBAC Enforced</div></div>
+  </div>
+
+  <div class="grid grid-2 mb-6">
+    <div class="card">
+      <h3 class="section-title">Create Workspace</h3>
+      <form action="/organization/workspaces" method="post">
+        <div class="form-group">
+          <label class="form-label">Workspace Name</label>
+          <input type="text" class="input" name="name" placeholder="Q4 Revenue Audit" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="textarea" name="description" rows="2" placeholder="Datasets and investigation threads for finance team."></textarea>
+        </div>
+        <button type="submit" class="btn btn-secondary">Create Workspace</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 class="section-title">Invite Team Member</h3>
+      <form action="/organization/invite" method="post">
+        <div class="grid grid-2" style="gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" class="input" name="full_name" placeholder="Alex Rivera" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" class="input" name="email" placeholder="alex@company.com" required />
+          </div>
+        </div>
+        <div class="grid grid-2" style="gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <select class="select" name="role">
+              <option value="analyst">Analyst</option>
+              <option value="admin">Admin</option>
+              <option value="viewer">Viewer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Initial Password</label>
+            <input type="text" class="input mono" name="initial_password" value="WelcomeSherlock2026!" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Invite Member</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="card mb-6">
+    <h3 class="section-title">Workspaces</h3>
+    <div class="grid grid-3">
+      {% for ws in workspaces %}
+        <div class="subcard">
+          <div class="font-bold mb-1">{{ ws.name }}</div>
+          <p class="text-xs muted-text mb-2">{{ ws.description or 'General organizational workspace.' }}</p>
+          <div class="text-xs muted-text">Created: {{ ws.created_at|fmt_date }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="section-title">Organization Members</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th></tr>
+        </thead>
+        <tbody>
+          {% for m in members %}
+            <tr>
+              <td class="font-semibold">{{ m.full_name }}</td>
+              <td class="mono text-xs">{{ m.email }}</td>
+              <td><span class="badge badge-brand">{{ m.role|upper }}</span></td>
+              <td><span class="badge {% if m.is_active %}badge-success{% else %}badge-danger{% endif %}">{{ 'Active' if m.is_active else 'Disabled' }}</span></td>
+              <td class="text-xs muted-text">{{ m.created_at|fmt_date }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

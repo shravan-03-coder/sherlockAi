@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth-page fade-in">
+  <div class="auth-card">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <div class="brand-logo-sm">S</div>
+        <div>
+          <div class="font-bold">SHERLOCK AI</div>
+          <div class="text-xs muted-text">Python Enterprise Analytics</div>
+        </div>
+      </div>
+      <a href="/" class="btn btn-ghost btn-sm">← Home</a>
+    </div>
+
+    <div class="tabs mb-4" style="width:100%;display:grid;grid-template-columns:1fr 1fr;">
+      <a href="/auth?mode=login" class="tab-btn {% if mode != 'register' %}active{% endif %}" style="justify-content:center;">Sign In</a>
+      <a href="/auth?mode=register" class="tab-btn {% if mode == 'register' %}active{% endif %}" style="justify-content:center;">Create Organization</a>
+    </div>
+
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    {% if mode == 'register' %}
+      <form action="/auth/register" method="post">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="input" name="full_name" placeholder="Jane Doe" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Organization Name</label>
+          <input type="text" class="input" name="organization_name" placeholder="Acme Analytics Corp" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Role</label>
+          <select class="select" name="role">
+            <option value="owner">Owner</option>
+            <option value="admin">Admin</option>
+            <option value="analyst" selected>Analyst</option>
+            <option value="viewer">Viewer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Work Email</label>
+          <input type="email" class="input" name="email" placeholder="jane@acme.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="input" name="password" placeholder="••••••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Register &amp; Launch Workspace</button>
+      </form>
+    {% else %}
+      <form action="/auth/login" method="post">
+        <div class="form-group">
+          <label class="form-label">Work Email</label>
+          <input type="email" class="input" id="auth-email" name="email" placeholder="admin@sherlock.ai" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="input" id="auth-password" name="password" placeholder="••••••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In to Workspace</button>
+      </form>
+      <div class="mt-4" style="padding-top:14px;border-top:1px solid var(--border-color);">
+        <button type="button" class="btn btn-secondary btn-sm" id="fill-demo-btn" style="width:100%;">
+          Fill Demo Admin (admin@sherlock.ai)
+        </button>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

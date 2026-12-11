@@ -1,0 +1,122 @@
+{% extends "app_shell.html" %}
+{% block title %}Intelligent Profiling – SHERLOCK AI{% endblock %}
+{% block content %}
+<div class="fade-in">
+  {% if not active_dataset or not report %}
+    <div class="empty-state">
+      <h3 class="font-bold mb-2">No Active Dataset Selected</h3>
+      <p class="mb-4">Select or upload a dataset first to inspect automated profiling metrics.</p>
+      <a href="/datasets" class="btn btn-primary">Go to Dataset Management</a>
+    </div>
+  {% else %}
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Intelligent Data Profiling</h1>
+        <p class="page-subtitle">Read-only quality audit, IQR outliers, distribution statistics, and cleaning recommendations for <strong>{{ active_dataset.name }}</strong>.</p>
+      </div>
+      <span class="badge {% if report.quality_grade == 'A' %}badge-success{% elif report.quality_grade in ['B', 'C'] %}badge-warning{% else %}badge-danger{% endif %}" style="font-size:14px;padding:8px 14px;">
+        Grade {{ report.quality_grade }} • {{ "%.1f"|format(report.overall_quality_score) }}/100
+      </span>
+    </div>
+
+    <div class="grid grid-4 mb-6">
+      <div class="card"><div class="kpi-label">Total Records</div><div class="kpi-value">{{ report.row_count|fmt_num }}</div></div>
+      <div class="card"><div class="kpi-label">Dimensions</div><div class="kpi-value">{{ report.column_count }}</div></div>
+      <div class="card"><div class="kpi-label">Duplicate Rows</div><div class="kpi-value">{{ report.duplicate_rows_count }} <span class="text-xs muted-text">({{ report.duplicate_rows_percentage }}%)</span></div></div>
+      <div class="card"><div class="kpi-label">Quality Index</div><div class="kpi-value">{{ "%.1f"|format(report.overall_quality_score) }}%</div></div>
+    </div>
+
+    <div class="grid grid-2 mb-6">
+      <div class="card">
+        <h3 class="section-title">Data Quality Dimensions</h3>
+        <div class="flex flex-col gap-3">
+          {% for m in report.quality_metrics %}
+            <div class="subcard">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-semibold text-sm">{{ m.name }}</span>
+                <span class="badge {% if m.status == 'good' %}badge-success{% elif m.status == 'warning' %}badge-warning{% else %}badge-danger{% endif %}">{{ "%.1f"|format(m.score) }}%</span>
+              </div>
+              <div class="text-xs muted-text">{{ m.details }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">Non-Destructive Cleaning Recommendations</h3>
+        {% if not report.recommendations %}
+          <div class="alert alert-success">Dataset passed all integrity checks cleanly.</div>
+        {% else %}
+          <div class="flex flex-col gap-3">
+            {% for rec in report.recommendations %}
+              <div class="subcard">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <span class="font-semibold text-sm">{{ rec.issue_type.replace('_', ' ')|upper }} {% if rec.column %}• <code class="mono">{{ rec.column }}</code>{% endif %}</span>
+                  <span class="badge {% if rec.severity == 'high' %}badge-danger{% elif rec.severity == 'medium' %}badge-warning{% else %}badge-neutral{% endif %}">{{ rec.severity }}</span>
+                </div>
+                <div class="text-xs secondary-text mb-1">{{ rec.description }}</div>
+                <div class="text-xs" style="color:var(--brand);"><strong>Action:</strong> {{ rec.recommended_action }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mb-6">
+      <h3 class="section-title">Automatic Data Dictionary &amp; Distribution Profile</h3>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Column</th>
+              <th>Type / Semantic</th>
+              <th>Nulls</th>
+              <th>Unique</th>
+              <th>Mean / Median</th>
+              <th>Min → Max</th>
+              <th>IQR Outliers</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in report.columns %}
+              <tr>
+                <td>
+                  <div class="font-semibold mono text-xs">{{ c.name }}</div>
+                  <div class="text-xs muted-text">{{ c.sample_values[:2]|join(', ') }}</div>
+                </td>
+                <td>
+                  <span class="badge badge-neutral">{{ c.data_type }}</span>
+                  <span class="badge badge-brand">{{ c.semantic_type }}</span>
+                </td>
+                <td>{{ c.null_count }} <span class="text-xs muted-text">({{ c.null_percentage }}%)</span></td>
+                <td>{{ c.unique_count }} <span class="text-xs muted-text">({{ c.unique_percentage }}%)</span></td>
+                <td class="mono text-xs">{% if c.mean is not none %}{{ c.mean|fmt_num }} / {{ c.median|fmt_num }}{% else %}—{% endif %}</td>
+                <td class="mono text-xs">{% if c.min is not none %}{{ c.min|fmt_num }} → {{ c.max|fmt_num }}{% else %}—{% endif %}</td>
+                <td>{% if c.outlier_count %}<span class="badge badge-warning">{{ c.outlier_count }} ({{ c.outlier_percentage }}%)</span>{% else %}<span class="text-xs muted-text">0</span>{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {% if report.correlations %}
+      <div class="card">
+        <h3 class="section-title">Significant Column Relationships (Pearson Correlation)</h3>
+        <div class="grid grid-3">
+          {% for corr in report.correlations[:12] %}
+            <div class="subcard">
+              <div class="text-xs mono font-semibold">{{ corr.column_a }} ↔ {{ corr.column_b }}</div>
+              <div class="flex items-center justify-between mt-2">
+                <span class="font-bold text-lg">{{ "%.3f"|format(corr.correlation) }}</span>
+                <span class="badge {% if corr.correlation|abs >= 0.7 %}badge-brand{% else %}badge-neutral{% endif %}">{{ corr.strength }}</span>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

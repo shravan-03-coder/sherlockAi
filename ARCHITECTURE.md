@@ -12,7 +12,7 @@ The platform is designed with an **evidence-based philosophy**: every analytical
 ```
 +-----------------------------------------------------------------------------------+
 |                               SHERLOCK AI FRONTEND                                |
-|  Pure HTML5 + CSS3 (Light/Dark Theme) + Vanilla ES6+ JavaScript + Chart.js        |
+|  Python Jinja2 Server-Rendered HTML5 + CSS3 (Light/Dark) + Minimal Chart.js JS    |
 |  12 Enterprise Pages (Dashboard, Profiling, Workspace, SQL Explorer, Reports...)   |
 +-----------------------------------------------------------------------------------+
                                          │  HTTPS / REST / WebSocket / SSE
@@ -120,12 +120,10 @@ graph TD
   - **ReportLab / OpenPyXL**: PDF and Excel report generation.
   - **Pytest**: Automated test suite.
 
-- **Frontend**:
-  - **HTML5**: Semantic single-page application shell (`frontend/index.html`).
+- **Web UI (Python-First)**:
+  - **Jinja2 + HTML5**: All 12 pages rendered server-side in Python (`backend/app/web/routes.py` + `frontend/templates/*.html`).
   - **CSS3**: Enterprise design system with CSS custom properties and responsive Light/Dark mode (`frontend/css/styles.css`).
-  - **Vanilla JavaScript (ES6+ Modules)**: Modular 12-page client application (`frontend/js/`) using native `fetch` API and zero build steps.
-  - **Chart.js (with pure HTML5 Canvas fallback)**: Interactive Bar, Line, Area, Pie, and Scatter charts with data table toggling.
-  - **Inline SVG Iconography**: Zero external icon dependency (`frontend/js/icons.js`).
+  - **Minimal Vanilla JavaScript**: Single lightweight helper (`frontend/js/main.js`, <7 KB) for Chart.js canvases, table toggle, drag-and-drop upload, and SQL editor shortcuts.
 
 - **Deployment**:
   - Docker multi-stage builds.
