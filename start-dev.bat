@@ -1,10 +1,10 @@
 @echo off
 echo ============================================================
-echo   SHERLOCK AI - Development Mode (Backend: 8000, Frontend: 5173)
+echo   SHERLOCK AI - Unified Python + HTML/CSS/JS Server
 echo ============================================================
+echo Starting server on http://localhost:8000 ...
+echo Default Admin: admin@sherlock.ai / SherlockAdmin2026!
+echo.
 cd /d "%~dp0"
-start "SHERLOCK Backend" cmd /k ".\.venv\Scripts\python.exe backend\run_server.py"
-start "SHERLOCK Frontend" cmd /k "cd frontend && npm run dev"
-echo Backend and Frontend development servers launching...
-echo Open http://localhost:5173 once Vite is ready.
+call .\.venv\Scripts\python.exe backend\run_server.py
 pause

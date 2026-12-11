@@ -40,6 +40,13 @@ class Settings(BaseSettings):
             return [str(e).strip().lstrip(".").lower() for e in v if str(e).strip()]
         return v
     
+    @field_validator("SAMPLE_DATA_DIR", mode="before")
+    @classmethod
+    def resolve_sample_data_dir(cls, v):
+        if v and os.path.exists(str(v)) and any(os.scandir(str(v))):
+            return str(v)
+        return str(BASE_DIR / "sample_data")
+
     # Query Sandbox Limits
     MAX_QUERY_ROWS: int = 50000
     QUERY_TIMEOUT_SECONDS: int = 15

@@ -12,7 +12,7 @@ The platform is designed with an **evidence-based philosophy**: every analytical
 ```
 +-----------------------------------------------------------------------------------+
 |                               SHERLOCK AI FRONTEND                                |
-|  React 19 + TypeScript + Tailwind CSS + Recharts + Lucide UI + Dark/Light Theme    |
+|  Pure HTML5 + CSS3 (Light/Dark Theme) + Vanilla ES6+ JavaScript + Chart.js        |
 |  12 Enterprise Pages (Dashboard, Profiling, Workspace, SQL Explorer, Reports...)   |
 +-----------------------------------------------------------------------------------+
                                          │  HTTPS / REST / WebSocket / SSE
@@ -121,12 +121,11 @@ graph TD
   - **Pytest**: Automated test suite.
 
 - **Frontend**:
-  - **React 19 + TypeScript**: Modern reactive single-page application.
-  - **Vite**: Rapid, optimized build tool.
-  - **Tailwind CSS**: Enterprise design system, light/dark mode support.
-  - **Recharts**: Responsive charting library.
-  - **Lucide React**: Clean enterprise iconography.
-  - **Axios / TanStack Query**: Resilient client state management and caching.
+  - **HTML5**: Semantic single-page application shell (`frontend/index.html`).
+  - **CSS3**: Enterprise design system with CSS custom properties and responsive Light/Dark mode (`frontend/css/styles.css`).
+  - **Vanilla JavaScript (ES6+ Modules)**: Modular 12-page client application (`frontend/js/`) using native `fetch` API and zero build steps.
+  - **Chart.js (with pure HTML5 Canvas fallback)**: Interactive Bar, Line, Area, Pie, and Scatter charts with data table toggling.
+  - **Inline SVG Iconography**: Zero external icon dependency (`frontend/js/icons.js`).
 
 - **Deployment**:
   - Docker multi-stage builds.

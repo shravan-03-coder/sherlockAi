@@ -34,6 +34,7 @@ def init_db_and_seed():
     _db_initialized = True
 
     Base.metadata.create_all(bind=engine)
+    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     db = SessionLocal()
     try:
         # Check if default organization exists
@@ -163,24 +164,27 @@ def health_check():
         "is_mock": settings.LLM_PROVIDER.lower() == "mock"
     }
 
-# Frontend SPA static serving
-frontend_dist = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "dist"))
-assets_dir = os.path.join(frontend_dist, "assets")
+# Pure HTML, CSS, and Vanilla JS Frontend static serving
+frontend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "frontend"))
+css_dir = os.path.join(frontend_dir, "css")
+js_dir = os.path.join(frontend_dir, "js")
 
-if os.path.exists(assets_dir):
-    app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
+if os.path.exists(css_dir):
+    app.mount("/css", StaticFiles(directory=css_dir), name="css")
+if os.path.exists(js_dir):
+    app.mount("/js", StaticFiles(directory=js_dir), name="js")
 
 @app.get("/{full_path:path}")
 async def serve_spa(full_path: str):
     if full_path.startswith("api/") or full_path.startswith("docs") or full_path.startswith("openapi.json"):
         return JSONResponse(status_code=404, content={"detail": "Not found"})
-    target_file = os.path.join(frontend_dist, full_path)
-    if full_path and os.path.isfile(target_file):
+    target_file = os.path.abspath(os.path.join(frontend_dir, full_path))
+    if full_path and os.path.commonpath([frontend_dir, target_file]) == frontend_dir and os.path.isfile(target_file):
         return FileResponse(target_file)
-    index_file = os.path.join(frontend_dist, "index.html")
+    index_file = os.path.join(frontend_dir, "index.html")
     if os.path.exists(index_file):
         return FileResponse(index_file)
-    return JSONResponse(status_code=404, content={"detail": "Frontend build not found. Please run 'npm run build' in frontend."})
+    return JSONResponse(status_code=404, content={"detail": "Frontend index.html not found."})
 
 if __name__ == "__main__":
     import uvicorn

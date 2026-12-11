@@ -2,20 +2,20 @@
 
 <div align="center">
 
-![SHERLOCK AI Banner](https://img.shields.io/badge/SHERLOCK%20AI-Autonomous%20Data%20Detective-6366F1?style=for-the-badge&logo=openai&logoColor=white)
+![SHERLOCK AI Banner](https://img.shields.io/badge/SHERLOCK%20AI-Autonomous%20Data%20Detective-6366F1?style=for-the-badge&logo=python&logoColor=white)
 <br/>
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-3776AB.svg?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![HTML5](https://img.shields.io/badge/HTML5-Semantic%20SPA-E34F26.svg?style=flat-square&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
+[![CSS3](https://img.shields.io/badge/CSS3-Light%20%26%20Dark%20UI-1572B6.svg?style=flat-square&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
+[![JavaScript ES6+](https://img.shields.io/badge/JavaScript-Vanilla%20ES6%2B-F7DF1E.svg?style=flat-square&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-FF6F00.svg?style=flat-square)](https://langchain-ai.github.io/langgraph/)
 [![DuckDB](https://img.shields.io/badge/DuckDB-In--Memory%20OLAP-FFF000.svg?style=flat-square&logo=duckdb&logoColor=black)](https://duckdb.org)
-[![React 18](https://img.shields.io/badge/React-18.3-61DAFB.svg?style=flat-square&logo=react&logoColor=black)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.5-3178C6.svg?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC.svg?style=flat-square&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 
-**An autonomous AI-powered analytics platform where enterprise users upload CSV, Excel, and JSON datasets or connect live SQL databases and investigate complex business questions with evidence-based reasoning.**
+**An autonomous AI-powered analytics SaaS platform built with Python, HTML5, CSS3, Vanilla JavaScript, and DuckDB SQL. Upload CSV, Excel, and JSON datasets or connect live SQL databases and investigate complex business questions with evidence-based reasoning.**
 
-[Features](#-key-features) • [Architecture](#-multi-agent-langgraph-architecture) • [Quickstart](#-quickstart--local-development) • [Application Pages](#-application-pages) • [Security & AST Sandbox](#-security--ast-sql-guardrails) • [Deployment](#-production-deployment)
+[Features](#-key-features) • [Architecture](#-multi-agent-langgraph-architecture) • [Quickstart](#-quickstart--local-development) • [Application Pages](#-12-enterprise-application-pages) • [Security & AST Sandbox](#-security--ast-sql-guardrails) • [Deployment](#-production-deployment)
 
 </div>
 
@@ -23,60 +23,58 @@
 
 ## 🔍 The Sherlock AI Difference
 
-Traditional BI tools require teams of data engineers to model data, write SQL queries, and construct brittle dashboards. Generic chatbots, on the other hand, produce hallucinations, cannot run verified statistical computations, and leak sensitive credentials.
+Traditional BI tools require data engineers to write complex queries and maintain brittle dashboards, while generic chatbots hallucinate numbers without running real calculations.
 
-**SHERLOCK AI** bridges this gap:
-- **Zero Hallucination Guarantee**: Every insight is backed by verified AST-parsed DuckDB SQL execution, mathematical NumPy/Scikit-learn algorithms, and empirical evidence cards.
-- **7-Agent LangGraph StateGraph Workflow**: Specialized autonomous agents collaborate in an explicit directed state machine with validated handoffs, timeouts, and error recovery.
-- **Deterministic Offline Mode**: Comes equipped with a local analytical engine that generates AST SQL and statistical calculations without requiring paid third-party LLM API keys.
+**SHERLOCK AI** combines a **zero-build pure HTML/CSS/JS frontend** served directly by **Python FastAPI** with a deterministic analytical core:
+- **Pure Python + HTML + CSS + JavaScript Stack**: Zero Node.js, TypeScript, or Webpack/Vite build overhead. Open and run with a single Python command.
+- **Zero Hallucination Guarantee**: Every analytical insight is backed by AST-validated DuckDB SQL execution, NumPy/Scikit-learn models, and empirical evidence cards.
+- **7-Agent LangGraph Workflow**: Specialized agents collaborate via explicit state transitions with validation, timeouts, and error handling.
+- **Deterministic Offline Mode**: Includes a built-in local analytical engine that executes SQL queries and statistics offline without paid LLM API keys (with optional OpenAI GPT-4o and Google Gemini 1.5 Pro integration).
 
 ---
 
 ## 🚀 Key Features
 
 ### 1. Multi-Tenant User & Organization Management
-- Secure JWT-based authentication with bcrypt password hashing.
+- Secure JWT authentication with `bcrypt` password hashing.
 - Role-Based Access Control (**Owner**, **Admin**, **Analyst**, **Viewer**).
-- Multi-workspace segregation and dataset-level isolation.
+- Multi-workspace segregation and organization-level dataset isolation.
 
 ### 2. Multi-Format Data Ingestion
-- Ingest **CSV**, **Excel (.xlsx)**, and **JSON** datasets with automatic MIME validation.
-- Live database connections for **PostgreSQL** and **MySQL**.
-- Real-time schema inference, data type detection, and sample preview.
-- **Immutable Raw Data Guarantee**: Original uploaded data files are never overwritten or altered.
+- Drag-and-drop ingestion for **CSV**, **Excel (.xlsx/.xls)**, and **JSON** datasets.
+- Live external database snapshot connectors for **PostgreSQL** and **MySQL**.
+- Automatic schema inference, semantic typing, and 50-row sample preview modal.
+- **Immutable Raw Data Guarantee**: Original uploaded files are never altered without approval.
 
 ### 3. Intelligent Data Profiling & Quality Scoring
-- Automated null value detection, duplicate detection, and IQR statistical outlier identification.
-- Parametric distribution analysis (mean, std, quartiles, skewness).
-- Full Pearson correlation matrix calculation.
-- Proprietary **0–100 Data Quality Scoring Algorithm** with Letter Grades (A through F).
-- Actionable cleaning recommendations categorized by severity.
+- Missing-value analysis, duplicate row detection, and IQR statistical outlier identification.
+- Parametric distribution summaries (mean, median, std, quartiles, skewness).
+- Significant Pearson correlation analysis across numeric features.
+- **0–100 Data Quality Score & Letter Grades (A–F)** with severity-ranked cleaning recommendations.
 
 ### 4. Natural Language to Safe SQL Execution
-- Natural-language question translation to DuckDB SQL dialect.
-- **AST Parsing & Validation via `sqlglot`**: Prohibits DDL/DML statements (`DROP`, `DELETE`, `ALTER`, `UPDATE`, `INSERT`).
-- Table access verification ensures queries only touch authorized dataset views.
-- Hard limits: 50,000 maximum query rows and 30-second execution timeouts.
+- Translates business inquiries into DuckDB SQL queries.
+- **AST Parsing & Validation via `sqlglot`**: Rejects destructive DDL/DML (`DROP`, `DELETE`, `ALTER`, `UPDATE`, `INSERT`, `CREATE`, `TRUNCATE`).
+- Table access controls, 50,000 maximum query rows, and 15-second query timeouts.
 
-### 5. Advanced Analytics Engine
-- **Descriptive Statistics**: Summary metrics, percentiles, and categorical frequency tables.
-- **Trend Forecasting**: Linear regression modeling with R² score, Mean Absolute Error (MAE), and future trajectory horizons.
-- **Multivariate Anomaly Detection**: Unsupervised Scikit-learn Isolation Forest algorithm identifying outliers across multidimensional feature space.
-- **Customer & Entity Segmentation**: K-Means clustering with Silhouette Score evaluation.
+### 5. Advanced Analytics & ML Engine
+- **Descriptive Statistics**: Distribution summary table across all numeric columns.
+- **Trend Forecasting**: Linear regression with R², Mean Absolute Error (MAE), slope, and multi-period projections.
+- **Multivariate Anomaly Detection**: Scikit-learn `IsolationForest` flagging outlier rows with severity scoring.
+- **Segmentation**: `KMeans` clustering with Silhouette Score evaluation and segment profiles.
 
-### 6. Evidence-Based Answers
-Every analytical answer rendered by the AI Detective contains:
-1. **Executive Answer Summary**
-2. **Mathematical Supporting Calculations** (exact formulas and metrics)
-3. **AST-Validated DuckDB SQL Query**
-4. **Interactive Data Visualization** (Recharts Line, Bar, Pie, Scatter, Area)
-5. **Dataset References & Table Slices**
-6. **Explicit Assumptions & Limitations**
-7. **Empirical Confidence Score (0–100%)**
+### 6. Evidence-Based AI Answers
+Every investigation answer includes:
+1. **Answer Summary & Narrative**
+2. **Supporting Mathematical Calculations**
+3. **AST-Validated DuckDB SQL Query & Sample Result Rows**
+4. **Interactive Chart (Bar, Line, Area, Pie) + Raw Data Table Toggle**
+5. **Dataset References, Assumptions & Limitations**
+6. **Empirical Confidence Score (0–100%)**
 
 ### 7. Executive Report Generation
-- Downloadable corporate **PDF Executive Reports** styled with ReportLab (Key Findings, Charts, Methodology, Recommendations).
-- Multi-tab **Excel Workbooks (.xlsx)** with OpenPyXL containing raw data, column summaries, and quality metrics.
+- Downloadable corporate **PDF Reports** (ReportLab) with findings, methodology, and recommendations.
+- Multi-tab **Excel Workbooks (.xlsx)** (OpenPyXL) and one-click **CSV** exports.
 
 ---
 
@@ -84,17 +82,18 @@ Every analytical answer rendered by the AI Detective contains:
 
 ```mermaid
 flowchart TD
-    User([User Question]) --> Coordinator[Coordinator & Supervisor]
+    UI[Pure HTML5 / CSS3 / Vanilla JS Frontend] -->|REST API + JWT| API[Python FastAPI Backend]
+    API --> Coordinator[LangGraph Supervisor]
     Coordinator --> AgentA[1. Data Understanding Agent]
     AgentA --> AgentB[2. SQL Agent]
-    AgentB --> AST[Safe AST SQL Engine]
-    AST --> DuckDB[(DuckDB Columnar In-Memory)]
+    AgentB --> AST[sqlglot AST Validator]
+    AST --> DuckDB[(DuckDB In-Memory OLAP)]
     DuckDB --> AgentC[3. Statistics Agent]
     AgentC --> AgentD[4. Machine Learning Agent]
     AgentD --> AgentE[5. Investigation Agent]
     AgentE --> AgentF[6. Visualization Agent]
     AgentF --> AgentG[7. Reporting Agent]
-    AgentG --> Answer([Evidence-Backed Answer & Report])
+    AgentG --> Answer([Evidence Card + Charts + PDF/Excel Report])
 
     classDef agent fill:#4F46E5,stroke:#312E81,stroke-width:2px,color:#fff;
     classDef engine fill:#059669,stroke:#065F46,stroke-width:2px,color:#fff;
@@ -102,98 +101,86 @@ flowchart TD
     class AST,DuckDB engine;
 ```
 
-### Specialized Agents:
-1. **Data Understanding Agent**: Inspects dataset schemas, column semantics, and foreign relationships.
-2. **SQL Agent**: Formulates dialect-correct DuckDB SQL queries without mutating state.
-3. **Statistics Agent**: Computes hypothesis tests, group aggregations, and variance distributions.
-4. **Machine Learning Agent**: Triggers Isolation Forest anomalies, K-Means clustering, and trend forecasting.
-5. **Investigation Agent**: Cross-correlates metrics, resolves root causes, and identifies evidence.
-6. **Visualization Agent**: Generates declarative Recharts visual specifications (Bar, Line, Area, Pie).
-7. **Reporting Agent**: Synthesizes corporate executive summaries, caveats, and business recommendations.
-
 ---
 
 ## 💻 12 Enterprise Application Pages
 
-| # | Page | Path | Primary Purpose |
-|---|------|------|-----------------|
-| 1 | **Landing Page** | `/` | Hero presentation, feature breakdown, interactive architecture walkthrough |
-| 2 | **Authentication** | `/auth` | Secure sign in, multi-tenant registration, and demo credential pre-fill |
-| 3 | **Overview Dashboard** | `/dashboard` | System health, quick KPIs, dataset cards, and instant question prompts |
-| 4 | **Dataset Management** | `/datasets` | Drag-and-drop CSV/XLSX/JSON upload, database connections, and table previews |
-| 5 | **Dataset Profiling** | `/profiling` | Quality scorecards (0-100), outlier breakdown, and correlation heatmaps |
-| 6 | **AI Analyst Detective** | `/ai-analyst` | Conversational investigation workspace with live agent reasoning steps & evidence cards |
-| 7 | **SQL Query Explorer** | `/sql-explorer` | Interactive DuckDB SQL IDE with column insertion, execution timing, and CSV export |
-| 8 | **Analytics Engine** | `/analytics` | Dedicated tabs for Descriptive Stats, Trend Forecasting, Anomalies, and Clustering |
-| 9 | **Executive Reports** | `/reports` | One-click corporate PDF and Excel generation with downloadable links |
-| 10 | **Investigation History** | `/conversations`| Full audit log of past inquiries, questions, and analytical conclusions |
-| 11 | **AI & System Config** | `/settings` | LLM engine selection (Mock vs OpenAI vs Gemini), API keys, and sandbox limits |
-| 12 | **Organization & RBAC** | `/organization` | Workspace segregation, team member invitations, and role management |
+Implemented cleanly in modular ES6 JavaScript (`frontend/js/pages/`), styled with custom CSS (`frontend/css/styles.css`), and served from `frontend/index.html`:
+
+| # | Page | Module | Primary Capabilities |
+|---|------|--------|----------------------|
+| 1 | **Landing Page** | `landing.js` | Product showcase, architecture overview, capabilities, workspace CTA |
+| 2 | **Authentication** | `auth.js` | Sign in, organization registration, role selector, one-click demo admin fill |
+| 3 | **Overview Dashboard** | `dashboard.js` | System KPIs, active dataset overview, catalog switcher, quick investigation prompts |
+| 4 | **Dataset Management** | `datasets.js` | Drag-and-drop CSV/XLSX/JSON upload, PostgreSQL/MySQL connector, 50-row preview, delete |
+| 5 | **Intelligent Profiling** | `profiling.js` | Quality scorecards (0–100, A–F), quality dimensions, cleaning advice, correlations |
+| 6 | **AI Analyst Detective** | `aiAnalyst.js` | Conversational multi-agent workspace, 7-step reasoning pills, charts, SQL & evidence cards |
+| 7 | **SQL Query Explorer** | `sqlExplorer.js` | Interactive DuckDB SQL editor, clickable schema columns, latency stats, CSV export |
+| 8 | **Analytics Engine** | `analytics.js` | Descriptive stats, trend forecasting (R²/MAE), Isolation Forest anomalies, KMeans clustering |
+| 9 | **Executive Reports** | `reports.js` | Report builder linked to datasets/conversations with PDF, Excel, and CSV downloads |
+| 10 | **Investigation History** | `conversations.js` | Dataset-filtered audit log of past investigations with one-click thread resume |
+| 11 | **AI & System Config** | `settings.js` | Switch Mock / OpenAI / Gemini providers, manage keys, view sandbox limits |
+| 12 | **Organization & RBAC** | `organization.js` | Workspace creation, member list, team invitations, and RBAC governance |
 
 ---
 
 ## ⚡ Quickstart & Local Development
 
 ### Prerequisites
-- **Python 3.11+**
-- **Node.js 18+** & **npm**
+- **Python 3.11+** (No Node.js required!)
 
-### 1. Clone & Set Up Backend
+### 1. Clone & Install Dependencies
 
 ```bash
-git clone https://github.com/your-org/sherlock-ai.git
-cd sherlock-ai
+git clone https://github.com/shravan-03-coder/sherlockAi.git
+cd sherlockAi
 
 # Create virtual environment
 python -m venv .venv
 
 # Activate virtual environment
-# Windows:
-.\.venv\Scripts\activate
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
 # Linux/macOS:
 source .venv/bin/activate
 
-# Install backend dependencies
+# Install Python dependencies
 pip install --upgrade pip
 pip install -r backend/requirements.txt
 ```
 
-### 2. Launch Backend Server
+### 2. Run the Application (Single Command)
+
+FastAPI serves both the **REST API** (`/api/v1/...`) and the **HTML/CSS/JS Frontend** (`/`):
 
 ```bash
-$env:PYTHONPATH="backend" # Windows PowerShell
-# or export PYTHONPATH=backend (Linux/macOS)
-
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+python backend/run_server.py
 ```
 
-> **Note:** On the first launch, the server automatically initializes `sherlock.db`, seeds the default organization, creates the primary administrator (`admin@sherlock.ai` / `SherlockAdmin2026!`), and loads 3 real demonstration datasets:
-> 1. `enterprise_sales.csv` (B2B Multi-Region Sales & Margins)
-> 2. `saas_customer_churn.csv` (SaaS Subscription Churn & LTV)
-> 3. `financial_transactions.json` (Audited Banking Transactions & Fraud Flags)
+Or on Windows, double-click **`start.bat`** / **`start-dev.bat`**.
 
-### 3. Launch Frontend Development Server
+Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser!
+*(If port 8000 is in use, set `PORT=8010` before running `python backend/run_server.py`.)*
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173` in your browser.
+> **Default Admin Credentials (Auto-seeded on first launch):**
+> - **Email:** `admin@sherlock.ai`
+> - **Password:** `SherlockAdmin2026!`
+>
+> **Pre-loaded Sample Datasets:**
+> 1. `enterprise_sales.csv` (Enterprise B2B Sales & Margins)
+> 2. `saas_customer_churn.csv` (SaaS Customer Churn & Usage)
+> 3. `financial_transactions.json` (High-Risk Financial Transactions)
 
 ---
 
 ## 🧪 Automated Test Suite
 
-SHERLOCK AI features 15 comprehensive automated backend tests covering authentication, SQL sandbox isolation, AST validation, data profiling, analytics, and multi-agent LangGraph workflows.
+SHERLOCK AI includes 16 automated backend and static-frontend integration tests:
 
 ```bash
-# Run pytest with full verbosity
-.\.venv\Scripts\pytest backend\tests -v
+pytest backend/tests -v
 ```
 
-**Verified Test Results (15/15 Passing):**
 ```text
 backend/tests/test_agents.py::test_langgraph_multi_agent_workflow PASSED
 backend/tests/test_analytics.py::test_descriptive_statistics PASSED
@@ -204,6 +191,7 @@ backend/tests/test_api_investigations_reports.py::test_api_datasets_and_preview 
 backend/tests/test_api_investigations_reports.py::test_api_investigation_and_reporting PASSED
 backend/tests/test_auth.py::test_health_check PASSED
 backend/tests/test_auth.py::test_user_registration_and_login PASSED
+backend/tests/test_frontend_serving.py::test_pure_html_css_js_frontend_serving PASSED
 backend/tests/test_ingestion_profiling.py::test_dataframe_ingestion_and_profiling PASSED
 backend/tests/test_settings_org.py::test_system_settings_config PASSED
 backend/tests/test_settings_org.py::test_organization_endpoints PASSED
@@ -212,39 +200,27 @@ backend/tests/test_sql_engine.py::test_sql_engine_blocks_ddl_and_dml PASSED
 backend/tests/test_sql_engine.py::test_sql_engine_blocks_unauthorized_table PASSED
 ```
 
-To verify the frontend TypeScript and production bundle:
-```bash
-cd frontend
-npm run build
-```
-
 ---
 
 ## 🛡️ Security & AST SQL Guardrails
 
-1. **AST Parsing via `sqlglot`**: Prohibits DDL and DML statements before passing them to the execution engine. Any query containing `DROP`, `ALTER`, `TRUNCATE`, `DELETE`, `UPDATE`, `INSERT`, `GRANT`, `REVOKE`, or `CREATE` is rejected immediately.
-2. **Tenant Table Isolation**: SQL queries can only access views registered for that organization's active dataset. Cross-tenant reads are blocked at the AST level.
-3. **Execution Sandbox**: Hard ceiling of 50,000 rows returned per query and a 30-second execution timeout prevents resource exhaustion.
-4. **Data Immutability**: All original uploaded CSV, XLSX, and JSON files are stored in read-only volumes. Cleaning recommendations are reported as actionable metadata and never modify original source files without explicit confirmation.
+1. **AST Parsing via `sqlglot`**: Inspects every SQL query AST before execution. Destructive statements (`DROP`, `ALTER`, `TRUNCATE`, `DELETE`, `UPDATE`, `INSERT`, `CREATE`, `GRANT`, `REVOKE`) are rejected.
+2. **Dataset View Isolation**: Queries can only reference views bound to the authorized dataset.
+3. **Resource Limits**: Hard cap of 50,000 rows per query and configurable execution timeouts.
+4. **Immutable Source Storage**: Uploaded CSV/XLSX/JSON files are never modified in place.
 
 ---
 
 ## 🐳 Production Deployment
 
-Refer to [`DEPLOYMENT.md`](./DEPLOYMENT.md) for full instructions.
+Refer to [`DEPLOYMENT.md`](./DEPLOYMENT.md) for Docker Compose and Ubuntu Nginx/systemd instructions:
 
-### Turnkey Docker Compose:
 ```bash
 docker-compose up -d --build
 ```
-This orchestrates:
-- **`sherlock-postgres`**: PostgreSQL 15 metadata store.
-- **`sherlock-redis`**: Redis 7 cache.
-- **`sherlock-backend`**: FastAPI & LangGraph multi-agent engine on port 8000.
-- **`sherlock-frontend`**: Production Nginx server on port 80.
 
 ---
 
 ## 📜 License
 
-Distributed under the MIT License. Built for enterprise autonomous data intelligence.
+MIT License — Built for autonomous enterprise data intelligence.

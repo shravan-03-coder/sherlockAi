@@ -7,7 +7,7 @@ This guide details the deployment of **SHERLOCK AI – Autonomous Enterprise Dat
 ## 1. Architecture Overview
 
 SHERLOCK AI is composed of three primary tiers:
-1. **Frontend**: React 18 + TypeScript + Tailwind CSS SPA, served via Nginx or Cloud CDN.
+1. **Frontend**: Pure HTML5 + CSS3 + Vanilla JavaScript SPA, served directly by FastAPI or Nginx.
 2. **Backend**: FastAPI + SQLAlchemy + DuckDB OLAP + LangGraph 7-Agent Orchestration.
 3. **Database & Storage**: PostgreSQL (system metadata, users, organizations, audit logs) + Local/S3 storage (dataset files, ReportLab PDF, and Excel reports).
 
@@ -115,16 +115,13 @@ sudo systemctl enable --now sherlock-backend
 sudo systemctl status sherlock-backend
 ```
 
-### Frontend Build & Nginx Setup
+### Frontend & Nginx Setup
+
+No Node.js build step is required! Copy the static HTML, CSS, and JavaScript assets directly to the Nginx web root:
 
 ```bash
-cd /opt/sherlock-ai/frontend
-npm ci
-npm run build
-
-# Copy build artifacts to web root
 sudo mkdir -p /var/www/sherlock
-sudo cp -r dist/* /var/www/sherlock/
+sudo cp -r /opt/sherlock-ai/frontend/* /var/www/sherlock/
 ```
 
 ### Nginx Configuration (`/etc/nginx/sites-available/sherlock.conf`)
